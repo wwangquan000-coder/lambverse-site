@@ -61,7 +61,7 @@
 // Deployment-time config: fill contract + mcpUrl after deployment
 // (contract can also be passed as ?contract=0x…).
 const CONFIG = {
-  contract: new URLSearchParams(location.search).get("contract") || "",
+  contract: new URLSearchParams(location.search).get("contract") || "0x5632Ce5180486B6e58b9F2dCe8076A561F3645F6",
   mcpUrl: "https://lambverse-server-production.up.railway.app",
   chainId: 8453,
   chainName: "Base",
