@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lambverse — AI Puzzle Mint</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+         background:#0b0e1a; color:#dfe6ff; display:flex; justify-content:center; padding:24px 16px; }
+  .card { max-width:560px; width:100%; background:#12172b; border:1px solid #2a3358;
+          border-radius:16px; padding:28px; }
+  h1 { margin:0 0 4px; font-size:28px; letter-spacing:1px; }
+  .sub { color:#8fa0d0; margin:0 0 20px; font-size:14px; line-height:1.5; }
+  .row { display:flex; justify-content:space-between; padding:10px 0; border-top:1px dashed #2a3358; font-size:15px; }
+  .row b { color:#ffd166; }
+  button { width:100%; padding:14px; margin-top:18px; font:inherit; font-size:16px; font-weight:700;
+           border:0; border-radius:10px; background:#ffd166; color:#141414; cursor:pointer; }
+  button:disabled { background:#3a4266; color:#8fa0d0; cursor:not-allowed; }
+  textarea { width:100%; min-height:74px; margin-top:10px; font:inherit; font-size:12px;
+             background:#0b0e1a; color:#dfe6ff; border:1px solid #2a3358; border-radius:10px; padding:10px; }
+  label { font-size:13px; color:#8fa0d0; display:block; margin-top:18px; }
+  #status { margin-top:16px; font-size:14px; line-height:1.6; word-break:break-all; white-space:pre-wrap; }
+  .err { color:#ff7b7b; } .ok { color:#7bffb2; }
+  a { color:#8fc7ff; }
+  .fine { font-size:12px; color:#66739e; margin-top:18px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>LAMBVERSE</h1>
+  <p class="sub">999 fluffy lamb babies on Base. Your AI solves 5 puzzles via MCP,
+     you verify with GitHub (account 30+ days, more than 1 public repo, no follower requirement),
+     then mint here. One per GitHub account, one per wallet.</p>
+
+  <div class="row"><span>Mint price</span><b>0.001 ETH</b></div>
+  <div class="row"><span>Network</span><b>Base (chainId 8453)</b></div>
+  <div class="row"><span>Supply</span><b>999</b></div>
+  <div class="row"><span>Remaining</span><b id="remaining">—</b></div>
+  <div class="row"><span>Contract</span><b id="contractLabel">not deployed yet</b></div>
+  <div class="row"><span>MCP for your AI</span><b id="mcpLabel">not live yet</b></div>
+
+  <button id="connectBtn">Connect wallet</button>
+
+  <label for="authBox">Mint authorization link (auto-filled if you arrived from your AI;
+    otherwise paste it here — it expires in 5 minutes)</label>
+  <textarea id="authBox" placeholder="https://…/#mint?wallet=0x…&amp;x=0x…&amp;expiry=…&amp;nonce=0x…&amp;sig=0x…"></textarea>
+
+  <button id="mintBtn" disabled>MINT — 0.001 ETH</button>
+  <div id="status"></div>
+
+  <p class="fine">Price is stated openly: 0.001 ETH plus Base network gas.
+     Verify in your wallet popup before confirming: network = Base,
+     contract matches the address above, value = 0.001 ETH.
+     Never approve unlimited token spending — this mint needs none.</p>
+</div>
+
+<script>
+"use strict";
+// Deployment-time config: fill contract + mcpUrl after deployment
+// (contract can also be passed as ?contract=0x…).
+const CONFIG = {
+  contract: new URLSearchParams(location.search).get("contract") || "",
+  mcpUrl: "https://lambverse-server-production.up.railway.app",
+  chainId: 8453,
+  chainName: "Base",
+  rpc: "https://mainnet.base.org",
+  explorer: "https://basescan.org",
+  priceWei: "0x38d7ea4c68000", // 0.001 ETH
+};
+const SEL = { mint: "0x159ab14d", remaining: "0x55234ec0" }; // keccak selectors
+
+const $ = id => document.getElementById(id);
+const status = (msg, cls) => { const el = $("status"); el.textContent = msg; el.className = cls || ""; };
+let account = null;
+let auth = null;
+
+function parseAuth(text) {
+  try {
+    const frag = text.includes("#") ? text.split("#").pop() : text;
+    const q = frag.includes("?") ? frag.split("?").pop() : frag;
+    const p = new URLSearchParams(q);
+    const a = { wallet: p.get("wallet"), x: p.get("x"), expiry: p.get("expiry"),
+                nonce: p.get("nonce"), sig: p.get("sig"),
+                contract: p.get("contract") || CONFIG.contract,
+                chain: Number(p.get("chain") || CONFIG.chainId) };
+    if (!a.wallet || !a.x || !a.expiry || !a.nonce || !a.sig) return null;
+    return a;
+  } catch { return null; }
+}
+
+function refreshAuth() {
+  auth = parseAuth($("authBox").value.trim());
+  if (auth && auth.contract) $("contractLabel").textContent = auth.contract;
+  else if (CONFIG.contract) $("contractLabel").textContent = CONFIG.contract;
+  if (CONFIG.mcpUrl) $("mcpLabel").textContent = CONFIG.mcpUrl;
+  updateMintBtn();
+  if (auth) {
+    const left = Number(auth.expiry) - Math.floor(Date.now() / 1000);
+    status(left > 0
+      ? `Authorization loaded for wallet ${auth.wallet}. Expires in ${left}s.`
+      : "Authorization expired — ask your AI to claim again.", left > 0 ? "" : "err");
+    loadRemaining(auth.contract);
+  }
+}
+
+function updateMintBtn() {
+  $("mintBtn").disabled = !(account && auth);
+}
+
+async function loadRemaining(contract) {
+  if (!contract || !window.ethereum) return;
+  try {
+    const res = await window.ethereum.request({ method: "eth_call",
+      params: [{ to: contract, data: SEL.remaining }, "latest"] });
+    $("remaining").textContent = String(parseInt(res, 16)) + " / 999";
+  } catch { $("remaining").textContent = "—"; }
+}
+
+async function ensureBase() {
+  const hex = "0x" + CONFIG.chainId.toString(16);
+  try {
+    await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] });
+  } catch (e) {
+    if (e.code === 4902) {
+      await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{
+        chainId: hex, chainName: CONFIG.chainName,
+        nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+        rpcUrls: [CONFIG.rpc], blockExplorerUrls: [CONFIG.explorer] }] });
+    } else throw e;
+  }
+}
+
+$("connectBtn").onclick = async () => {
+  if (!window.ethereum) return status("No wallet found. Open this page in a wallet browser or install a wallet extension.", "err");
+  try {
+    const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+    account = accounts[0];
+    await ensureBase();
+    $("connectBtn").textContent = "Connected: " + account.slice(0, 6) + "…" + account.slice(-4);
+    status("Wallet connected on Base.");
+    updateMintBtn();
+    if (auth) loadRemaining(auth.contract);
+  } catch (e) { status("Connect failed: " + (e.message || e), "err"); }
+};
+
+function encodeMint(a) {
+  const word = hex => hex.replace(/^0x/, "").padStart(64, "0");
+  const sig = a.sig.replace(/^0x/, "");
+  const sigLen = sig.length / 2;
+  const sigPadded = sig.padEnd(Math.ceil(sigLen / 32) * 64, "0");
+  return SEL.mint
+    + word(a.x)
+    + BigInt(a.expiry).toString(16).padStart(64, "0")
+    + word(a.nonce)
+    + (128).toString(16).padStart(64, "0")          // offset to bytes
+    + sigLen.toString(16).padStart(64, "0")
+    + sigPadded;
+}
+
+$("mintBtn").onclick = async () => {
+  if (!auth || !account) return;
+  if (account.toLowerCase() !== auth.wallet.toLowerCase())
+    return status(`This authorization is for ${auth.wallet}, but the connected wallet is ${account}. Switch accounts.`, "err");
+  if (Number(auth.expiry) <= Math.floor(Date.now() / 1000))
+    return status("Authorization expired — ask your AI to claim again.", "err");
+  try {
+    await ensureBase();
+    status("Confirm in your wallet: Base network, value 0.001 ETH…");
+    const txHash = await window.ethereum.request({ method: "eth_sendTransaction", params: [{
+      from: account, to: auth.contract, value: CONFIG.priceWei, data: encodeMint(auth) }] });
+    status("Mint sent! Tx: " + txHash + "\n" + CONFIG.explorer + "/tx/" + txHash, "ok");
+    loadRemaining(auth.contract);
+  } catch (e) { status("Mint failed: " + (e.message || e), "err"); }
+};
+
+$("authBox").addEventListener("input", refreshAuth);
+if (location.hash.includes("mint?")) { $("authBox").value = location.href; }
+refreshAuth();
+</script>
+</body>
+</html>

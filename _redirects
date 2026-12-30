@@ -1,0 +1,3 @@
+# tokenURI = https://lambverse.xyz/metadata/<tokenId> (no extension, ERC721 _baseURI + id)
+# Map extensionless metadata requests to the .json files.
+/metadata/:id  /metadata/:id.json  200

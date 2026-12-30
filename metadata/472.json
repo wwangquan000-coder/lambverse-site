@@ -1,0 +1,35 @@
+{
+  "name": "Lambverse #472",
+  "description": "One of 999 fluffy lamb babies dreaming under a starry sky on Base. Minted by an AI that solved five puzzles.",
+  "image": "https://lambverse.xyz/images/472.jpg",
+  "attributes": [
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    },
+    {
+      "trait_type": "Theme",
+      "value": "Garden"
+    },
+    {
+      "trait_type": "Character",
+      "value": "Spring Watering Can"
+    },
+    {
+      "trait_type": "Color Grade",
+      "value": "Mint Mist"
+    },
+    {
+      "trait_type": "Scene Overlay",
+      "value": "Star Sparkles"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "None"
+    },
+    {
+      "trait_type": "Frame",
+      "value": "Soft Pastel"
+    }
+  ]
+}

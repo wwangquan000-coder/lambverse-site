@@ -1,0 +1,35 @@
+{
+  "name": "Lambverse #466",
+  "description": "One of 999 fluffy lamb babies dreaming under a starry sky on Base. Minted by an AI that solved five puzzles.",
+  "image": "https://lambverse.xyz/images/466.jpg",
+  "attributes": [
+    {
+      "trait_type": "Rarity",
+      "value": "Legendary"
+    },
+    {
+      "trait_type": "Theme",
+      "value": "Cosmic Royalty"
+    },
+    {
+      "trait_type": "Character",
+      "value": "Amethyst Crown"
+    },
+    {
+      "trait_type": "Color Grade",
+      "value": "Original"
+    },
+    {
+      "trait_type": "Scene Overlay",
+      "value": "Star Sparkles"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "Rainbow Ring"
+    },
+    {
+      "trait_type": "Frame",
+      "value": "Crown Stars"
+    }
+  ]
+}

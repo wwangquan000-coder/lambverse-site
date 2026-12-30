@@ -1,0 +1,35 @@
+{
+  "name": "Lambverse #701",
+  "description": "One of 999 fluffy lamb babies dreaming under a starry sky on Base. Minted by an AI that solved five puzzles.",
+  "image": "https://lambverse.xyz/images/701.jpg",
+  "attributes": [
+    {
+      "trait_type": "Rarity",
+      "value": "Legendary"
+    },
+    {
+      "trait_type": "Theme",
+      "value": "Cosmic Royalty"
+    },
+    {
+      "trait_type": "Character",
+      "value": "Rose Nebula Orb"
+    },
+    {
+      "trait_type": "Color Grade",
+      "value": "Cool Moonlight"
+    },
+    {
+      "trait_type": "Scene Overlay",
+      "value": "Cloud Puffs"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "Rainbow Ring"
+    },
+    {
+      "trait_type": "Frame",
+      "value": "Crown Stars"
+    }
+  ]
+}

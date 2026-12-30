@@ -1,0 +1,35 @@
+{
+  "name": "Lambverse #449",
+  "description": "One of 999 fluffy lamb babies dreaming under a starry sky on Base. Minted by an AI that solved five puzzles.",
+  "image": "https://lambverse.xyz/images/449.jpg",
+  "attributes": [
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    },
+    {
+      "trait_type": "Theme",
+      "value": "Sky-Sea"
+    },
+    {
+      "trait_type": "Character",
+      "value": "Anchor Charm"
+    },
+    {
+      "trait_type": "Color Grade",
+      "value": "Cool Moonlight"
+    },
+    {
+      "trait_type": "Scene Overlay",
+      "value": "Star Sparkles"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "None"
+    },
+    {
+      "trait_type": "Frame",
+      "value": "Soft Pastel"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "name": "Lambverse #908",
+  "description": "One of 999 fluffy lamb babies dreaming under a starry sky on Base. Minted by an AI that solved five puzzles.",
+  "image": "https://lambverse.xyz/images/908.jpg",
+  "attributes": [
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    },
+    {
+      "trait_type": "Theme",
+      "value": "Garden"
+    },
+    {
+      "trait_type": "Character",
+      "value": "Forest Pinecone"
+    },
+    {
+      "trait_type": "Color Grade",
+      "value": "Original"
+    },
+    {
+      "trait_type": "Scene Overlay",
+      "value": "Shooting Stars"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "Soft Glow"
+    },
+    {
+      "trait_type": "Frame",
+      "value": "None"
+    }
+  ]
+}

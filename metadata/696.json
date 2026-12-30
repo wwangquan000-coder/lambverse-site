@@ -1,0 +1,35 @@
+{
+  "name": "Lambverse #696",
+  "description": "One of 999 fluffy lamb babies dreaming under a starry sky on Base. Minted by an AI that solved five puzzles.",
+  "image": "https://lambverse.xyz/images/696.jpg",
+  "attributes": [
+    {
+      "trait_type": "Rarity",
+      "value": "Rare"
+    },
+    {
+      "trait_type": "Theme",
+      "value": "Garden"
+    },
+    {
+      "trait_type": "Character",
+      "value": "Rose Lantern"
+    },
+    {
+      "trait_type": "Color Grade",
+      "value": "Original"
+    },
+    {
+      "trait_type": "Scene Overlay",
+      "value": "Rainbow Arc"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "Gold Halo"
+    },
+    {
+      "trait_type": "Frame",
+      "value": "Blue Gem"
+    }
+  ]
+}
